@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><title>KATANA AI PRO v4</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--p:#111;--l:#262626;--t:#f4f4f4;--m:#8a8a8a;--g:#b6ff36;--r:#ff5d68;--a:#f0b44b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--g)}
+.pill{font-size:10px;letter-spacing:1px;padding:4px 8px;border:1px solid #3a3a3a;border-radius:4px;color:#bbb}.pill.live{color:var(--g);border-color:#3f6b1a}.pill.demo{color:var(--a);border-color:#6a4d1c}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px;margin:10px 0}
+h2{font-size:10px;letter-spacing:2px;color:var(--g);margin:0 0 10px}
+.price{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.up{color:var(--g)}.dn{color:var(--r)}.mut{color:var(--m);font-size:11px}
+.sig{display:flex;align-items:center;gap:14px}.badge{font-size:26px;font-weight:900;padding:12px 8px;border-radius:8px;border:1px solid #444;min-width:118px;text-align:center;color:#888}
+.badge[data-k=BUY],.badge[data-k=BUYP]{color:#050505;background:var(--g);border:0}.badge[data-k=SELL],.badge[data-k=SELLP]{color:#fff;background:var(--r);border:0}
+.badge[data-k=BUYP]{box-shadow:0 0 18px #b6ff3680}.badge[data-k=SELLP]{box-shadow:0 0 18px #ff5d6880}
+.why{margin:0;padding-left:16px;font-size:12px;color:#bbb}
+.plan{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.plan div{background:#0a0a0a;border:1px solid #252525;border-radius:7px;padding:7px 2px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}.plan span{display:block;font-size:9px;color:var(--m);letter-spacing:1px}
+.seg{display:flex;gap:6px}.seg button,.btn{flex:1;background:#1a1a1a;color:#ddd;border:1px solid #333;border-radius:6px;padding:10px 4px;font-size:11px;font-weight:700;letter-spacing:1px}.seg button.on{border-color:var(--g);color:var(--g)}.btn.pri{background:var(--g);color:#080808;border:0}
+canvas{width:100%;display:block}#cv{height:260px;margin-top:10px}#tb{height:8px;margin-top:4px;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;border-top:1px solid #222;text-align:center}th{border:0;font-size:10px;color:var(--m);letter-spacing:1px;font-weight:600}td:first-child{text-align:left;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}label{font-size:10px;color:var(--m);letter-spacing:1px;display:block}input{width:100%;background:#080808;color:#f5f5f5;border:1px solid #343434;border-radius:6px;padding:10px;font:inherit;margin-top:4px}
+.out{background:#080808;border:1px solid #292929;border-radius:7px;padding:11px;margin-top:10px;font-size:12px;color:#bbb}
+.hi{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-top:1px solid #222;color:#bbb}footer{text-align:center;color:#666;font-size:10px;padding:14px 0}
+</style></head><body><main>
+<div class="top"><div class="brand">KATANA <span>AI PRO</span> v4</div><span class="pill" id="src">…</span></div>
+<div class="panel"><div class="mut">XAU/USD · 24h <span id="chg"></span></div><div class="price" id="px">—</div><div class="mut" id="pxn"></div></div>
+<div class="panel"><h2>SIGNAL · <span id="tfl"></span></h2><div class="seg" id="tfs" style="margin-bottom:12px"></div>
+<div class="sig"><div class="badge" id="bd" data-k="WAIT">WAIT</div><ul class="why" id="why"></ul></div>
+<div class="plan" id="plan"></div></div>
+<div class="panel"><h2>CHART · EMA <span style="color:#fff">20</span> <span style="color:var(--a)">50</span> <span style="color:#4aa3ff">200</span> · ▲▼ raw signals</h2><canvas id="cv"></canvas><canvas id="tb"></canvas></div>
+<div class="panel"><h2>MULTI-TIMEFRAME TREND</h2><table id="mtf"></table><div class="out" id="bias"></div></div>
+<div class="panel"><h2>BACKTEST · THIS TIMEFRAME · LAST ~500 CANDLES</h2><div class="out" id="bt" style="margin:0"></div><p class="mut">Rule: SL 1.5×ATR, TP 2R, max 60 candles. Ignores spread and slippage, so real results will be worse. Small samples prove nothing.</p></div>
+<div class="panel"><h2>RISK / LOT SIZE</h2><div class="row"><div><label>BALANCE (USD)</label><input id="bal" type="number" value="100"></div><div><label>RISK %</label><input id="rk" type="number" value="1" step="0.5"></div><div><label>USD PER $1 PER 1.00 LOT</label><input id="cv100" type="number" value="100"></div></div><div class="out" id="lot">Waiting for a signal plan…</div><p class="mut">Check the XAUUSD.vxc contract size in MT5 (Market Watch → Specification) and set the last box to match. Cent accounts differ.</p></div>
+<div class="panel"><h2>SYNC TO VALETAX</h2><div class="row" style="grid-template-columns:2fr 1fr 1fr;align-items:end"><div><label>VALETAX PRICE NOW (MT5)</label><input id="bk" type="number" step="0.01"></div><button class="btn pri" id="sync">SYNC</button><button class="btn" id="rst">RESET</button></div><p class="mut" id="offn"></p><p class="mut">Candles come from a gold-backed proxy, not your broker. Sync adds the price gap to every level shown.</p></div>
+<div class="panel"><h2>PHONE ALERTS · APP CLOSED</h2><label>YOUR PRIVATE ALERT TOPIC (KEEP SECRET)</label><input id="ntopic"><div class="seg" style="margin-top:8px"><button class="btn pri" id="ntest">SEND TEST TO PHONE</button></div><p class="mut" id="nres"></p><p class="mut">1) Install the ntfy app and subscribe to this topic. 2) Add the same topic as the NTFY_TOPIC secret in your GitHub repo. See README.txt.</p></div>
+<div class="panel"><h2>ALERTS</h2><button class="btn" id="nt" style="width:100%">ENABLE NOTIFICATIONS (WHILE APP IS OPEN)</button><div id="hist" style="margin-top:8px"></div></div>
+<footer>Trading plan tool, not financial advice. Signals are rule-based and not guaranteed.</footer></main>
+<script>
+//ENGINE
+const ema=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map((v,i)=>i?(e=v*k+e*(1-k)):e)};
+const rsiF=(c,n=14)=>{let g=0,l=0;return c.map((v,i)=>{if(!i)return 50;const d=v-c[i-1],u=d>0?d:0,w=d<0?-d:0;if(i<=n){g+=u/n;l+=w/n}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+w)/n}return i<n?50:l===0?100:100-100/(1+g/l)})};
+const atrF=(c,n=14)=>{let a=0;return c.map((x,i)=>{const t=i?Math.max(x.h-x.l,Math.abs(x.h-c[i-1].c),Math.abs(x.l-c[i-1].c)):x.h-x.l;a=i<n?(a*i+t)/(i+1):(a*(n-1)+t)/n;return a})};
+function calc(c){const cl=c.map(x=>x.c),e20=ema(cl,20),e50=ema(cl,50),e200=ema(cl,200),f=ema(cl,12),s=ema(cl,26),m=f.map((v,i)=>v-s[i]),sg=ema(m,9);
+ return{c,e20,e50,e200,r:rsiF(cl),a:atrF(c),mh:m.map((v,i)=>v-sg[i]),t:cl.map((_,i)=>i<200?0:e20[i]>e50[i]&&e50[i]>e200[i]?1:e20[i]<e50[i]&&e50[i]<e200[i]?-1:0)}}
+// Signal = EMA trend stack + (pullback reclaim of EMA20 OR 20-bar breakout). RSI and MACD add score. Max score 6.
+function sigAt(S,i){const d=S.t[i];if(!d||i<205)return null;const c=S.c;let s=2;const w=['EMA 20/50/200 '+(d>0?'bullish':'bearish')+' stack'];
+ if(d*(S.r[i]-50)>0){s++;w.push('RSI '+S.r[i].toFixed(0)+' agrees')}
+ if(d*S.mh[i]>0){s++;w.push('MACD momentum agrees')}
+ let touch=0;for(let k=0;k<=3;k++){const j=i-k;if(d>0?c[j].l<=S.e20[j]:c[j].h>=S.e20[j])touch=1}
+ const pb=touch&&d*(c[i].c-S.e20[i])>0&&d*(c[i].c-c[i].o)>0;let hi=-1e9,lo=1e9;
+ for(let k=1;k<=20;k++){hi=Math.max(hi,c[i-k].h);lo=Math.min(lo,c[i-k].l)}
+ const bo=d>0?c[i].c>hi:c[i].c<lo;if(!pb&&!bo)return null;w.push(pb?'Pullback to EMA20 reclaimed':'20-bar breakout close');return{d,s:s+2,w,i}}
+function latest(S){const n=S.c.length-2;for(let k=0;k<3;k++){const g=sigAt(S,n-k);if(g)return{...g,age:k}}return null}
+function bt(S){const c=S.c,n=c.length-1;let N=0,W=0,R=0;for(let i=205;i<n-2;i++){const g=sigAt(S,i);if(!g)continue;const e=c[i].c,r=1.5*S.a[i],sl=e-g.d*r,tp=e+g.d*2*r;let res=0,j=i+1;
+ for(;j<=Math.min(i+60,n-1);j++){const hs=g.d>0?c[j].l<=sl:c[j].h>=sl,ht=g.d>0?c[j].h>=tp:c[j].l<=tp;if(hs){res=-1;break}if(ht){res=2;break}}
+ if(!res)res=Math.max(-1,Math.min(2,g.d*(c[Math.min(j,n-1)].c-e)/r));N++;R+=res;if(res>0)W++;i=j}return{N,W,R}}
+//END
+const $=id=>document.getElementById(id),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const TFS=[['M1','1m',1],['M5','5m',5],['M15','15m',15],['M30','30m',30],['H1','1h',60],['H4','4h',240]],HT={M1:'M15',M5:'H1',M15:'H1',M30:'H4',H1:'H4',H4:'H4'};
+const SRC=['https://api.binance.com','https://data-api.binance.vision'];
+let K={},S={},tf=ls('tf')||'M15',isDemo=false,off=+ls('off')||0,seen=null,first=true,plan=null;
+async function kl(iv){let er;for(const b of SRC){try{const r=await fetch(`${b}/api/v3/klines?symbol=PAXGUSDT&interval=${iv}&limit=500`);if(!r.ok)throw 0;return(await r.json()).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}))}catch(e){er=e}}throw er}
+function demo(m){let p=4200+Math.random()*60,dr=0,t=Date.now()-500*m*6e4;const v=.0006*Math.sqrt(m),o=[];for(let i=0;i<500;i++){dr=dr*.96+(Math.random()-.48)*v*.5;const a=p,b=p*(1+dr+(Math.random()-.5)*v),h=Math.max(a,b)+Math.random()*v*p*.4,l=Math.min(a,b)-Math.random()*v*p*.4;o.push({t:t+i*m*6e4,o:a,h,l,c:b});p=b}return o}
+async function refresh(){$('src').textContent='UPDATING…';try{const r=await Promise.all(TFS.map(x=>kl(x[1])));TFS.forEach((x,i)=>K[x[0]]=r[i]);isDemo=false}catch(e){if(!isDemo||!K.M1)TFS.forEach(x=>K[x[0]]=demo(x[2]));isDemo=true}
+ TFS.forEach(x=>S[x[0]]=calc(K[x[0]]));render()}
+const f2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function render(){const S1=S[tf],c=S1.c,n=c.length-1,m=S.M1.c,raw=m[m.length-1].c,h=S.H1.c,ch=(raw/h[h.length-25].c-1)*100;
+ $('src').className='pill '+(isDemo?'demo':'live');$('src').textContent=isDemo?'DEMO DATA · OFFLINE':'LIVE · PAXG PROXY';
+ $('px').textContent='$'+f2(raw+off);$('chg').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';$('chg').className=ch>=0?'up':'dn';
+ $('pxn').textContent=off?`Synced to Valetax (offset ${off>0?'+':''}${off.toFixed(2)})`:'Proxy price, not your broker quote. Use SYNC below.';$('offn').textContent=off?`Active offset: ${off.toFixed(2)}`:'No offset set.';
+ $('tfl').textContent=tf;let g=latest(S1),why=[],blocked=false;const H=S[HT[tf]],hb=H.t[H.c.length-2];
+ if(g&&hb===-g.d){why.push(`Blocked: ${HT[tf]} trend is opposite`);g=null;blocked=true}
+ let k='WAIT';plan=null;if(g){k=(g.d>0?'BUY':'SELL')+(g.s>=6&&hb===g.d?'P':'');why=g.w.slice();why.push(hb===g.d?`${HT[tf]} trend agrees`:`${HT[tf]} trend neutral`);why.push(`Score ${g.s}/6 · ${g.age?g.age+' candle(s) ago':'latest closed candle'}`);
+  const e=raw+off,r=1.5*S1.a[n-1];plan={d:g.d,r,e};const key=tf+c[g.i].t+g.d;if(g.age===0&&key!==seen){if(!first)alert_(tf,k,e);seen=key}}
+ else if(!blocked)why.push('No valid trigger on the last 3 closed candles');
+ const bd=$('bd');bd.dataset.k=k;bd.textContent=k.replace('P','+');$('why').innerHTML=why.map(x=>`<li>${x}</li>`).join('');
+ $('plan').innerHTML=plan?[['ENTRY',0],['SL',-1],['TP1',1],['TP2',2],['TP3',3]].map(([a,x])=>`<div><span>${a}</span>${f2(plan.e+plan.d*x*plan.r)}</div>`).join(''):'';
+ $('tfs').innerHTML=TFS.map(x=>`<button class="${x[0]===tf?'on':''}" data-t="${x[0]}">${x[0]}</button>`).join('');
+ $('mtf').innerHTML='<tr><th>TF</th><th>TREND</th><th>RSI</th><th>SIGNAL</th></tr>'+TFS.map(x=>{const s=S[x[0]],i=s.c.length-2,t=s.t[i],q=latest(s);return`<tr><td>${x[0]}</td><td class="${t>0?'up':t<0?'dn':''}">${t>0?'▲ UP':t<0?'▼ DOWN':'— MIXED'}</td><td class="${s.r[i]>55?'up':s.r[i]<45?'dn':''}">${s.r[i].toFixed(0)}</td><td class="${q?q.d>0?'up':'dn':''}">${q?(q.d>0?'BUY':'SELL'):'—'}</td></tr>`}).join('');
+ const sum=TFS.reduce((a,x)=>a+S[x[0]].t[S[x[0]].c.length-2],0);$('bias').innerHTML=`Confluence <b class="${sum>0?'up':sum<0?'dn':''}">${sum>0?'+':''}${sum}/6</b> · ${Math.abs(sum)>=5?'strong':Math.abs(sum)>=3?'moderate':'weak / mixed'} ${sum>0?'bullish':sum<0?'bearish':'neutral'} alignment`;
+ const b=bt(S1);$('bt').innerHTML=b.N?`<b>${b.N}</b> signals · win rate <b>${(100*b.W/b.N).toFixed(0)}%</b> · net <b class="${b.R>=0?'up':'dn'}">${b.R>=0?'+':''}${b.R.toFixed(1)}R</b> · avg ${(b.R/b.N).toFixed(2)}R`:'Not enough signals in the loaded candles.';
+ risk();draw();first=false}
+function risk(){const b=+$('bal').value,p=+$('rk').value,v=+$('cv100').value;if(!plan||!(b>0&&p>0&&v>0)){$('lot').textContent='Waiting for a signal plan…';return}
+ const usd=b*p/100,lot=Math.floor(usd/(plan.r*v)*100)/100;$('lot').innerHTML=lot>=.01?`SL distance <b>${f2(plan.r)}</b> · risk <b>$${f2(usd)}</b> → max lot <b>${lot.toFixed(2)}</b>`:`Risk $${f2(usd)} is too small for the 0.01 minimum lot at this SL (${f2(plan.r)}). Skip it or raise risk, knowingly.`}
+function draw(){const cv=$('cv'),x=cv.getContext('2d'),dp=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,N=70,S1=S[tf],end=S1.c.length,st=end-N,cs=S1.c.slice(st);
+ cv.width=W*dp;cv.height=H*dp;x.scale(dp,dp);let hi=Math.max(...cs.map(v=>v.h)),lo=Math.min(...cs.map(v=>v.l));const pd=(hi-lo)*.08;hi+=pd;lo-=pd;const Y=v=>H-(v-lo)/(hi-lo)*H,w=W/N;
+ cs.forEach((v,i)=>{const X=i*w+w/2;x.strokeStyle=x.fillStyle=v.c>=v.o?'#b6ff36':'#ff5d68';x.lineWidth=1;x.beginPath();x.moveTo(X,Y(v.h));x.lineTo(X,Y(v.l));x.stroke();x.fillRect(X-w*.35,Math.min(Y(v.o),Y(v.c)),w*.7,Math.max(1,Math.abs(Y(v.o)-Y(v.c))))});
+ [[S1.e20,'#fff'],[S1.e50,'#f0b44b'],[S1.e200,'#4aa3ff']].forEach(([a,col])=>{x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();a.slice(st).forEach((v,i)=>i?x.lineTo(i*w+w/2,Y(v)):x.moveTo(w/2,Y(v)));x.stroke()});
+ x.font='12px sans-serif';x.textAlign='center';for(let i=st;i<end-1;i++){const g=sigAt(S1,i);if(!g)continue;const X=(i-st)*w+w/2;x.fillStyle=g.d>0?'#b6ff36':'#ff5d68';x.fillText(g.d>0?'▲':'▼',X,g.d>0?Y(S1.c[i].l)+14:Y(S1.c[i].h)-5)}
+ const tb=$('tb'),y=tb.getContext('2d');tb.width=W*dp;tb.height=8*dp;y.scale(dp,dp);S1.t.slice(st).forEach((t,i)=>{y.fillStyle=t>0?'#b6ff36':t<0?'#ff5d68':'#333';y.fillRect(i*w,0,w+.5,8)})}
+function alert_(t,k,e){const label=k.replace('P','+'),T=`${t} ${label} @ ${f2(e)}`;let h=JSON.parse(ls('hist')||'[]');h.unshift({T,time:new Date().toLocaleString('en-MY')});h=h.slice(0,15);ls('hist',JSON.stringify(h));showHist();
+ if('Notification'in window&&Notification.permission==='granted')new Notification('KATANA · '+T)}
+function showHist(){const h=JSON.parse(ls('hist')||'[]');$('hist').innerHTML=h.length?h.map(x=>`<div class="hi"><b>${x.T}</b><span>${x.time}</span></div>`).join(''):'<p class="mut">No alerts yet.</p>'}
+$('tfs').onclick=e=>{const t=e.target.dataset.t;if(t){tf=t;ls('tf',t);seen=null;first=true;render()}};
+['bal','rk','cv100'].forEach(i=>$(i).oninput=risk);
+$('sync').onclick=()=>{const v=+$('bk').value;if(!(v>0))return;off=v-K.M1[K.M1.length-1].c;ls('off',off);render()};$('rst').onclick=()=>{off=0;ls('off','0');render()};
+$('nt').onclick=async()=>{if(!('Notification'in window))return;$('nt').textContent=(await Notification.requestPermission())==='granted'?'NOTIFICATIONS ON (APP MUST STAY OPEN)':'PERMISSION DENIED'};
+const tp=()=>{let t=ls('ntfy');if(!t){t='katana-'+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);ls('ntfy',t)}return t};
+$('ntopic').value=tp();$('ntopic').onchange=()=>ls('ntfy',$('ntopic').value.trim());
+$('ntest').onclick=async()=>{try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent($('ntopic').value.trim()),{method:'POST',body:'KATANA test alert: phone alerts work.'});$('nres').textContent=r.ok?'Sent. Check your phone.':'ntfy returned '+r.status}catch(e){$('nres').textContent='Could not reach ntfy.sh'}};
+showHist();refresh();setInterval(refresh,20000);addEventListener('resize',()=>S.M1&&draw());
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
